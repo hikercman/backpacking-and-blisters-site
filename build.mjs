@@ -4,11 +4,12 @@ import path from 'node:path';
 import { parseFeed, splitNotes, withoutHost, esc, art, text } from './lib/feed.mjs';
 import { listVideos } from './lib/youtube.mjs';
 import { buildMatcher } from './lib/match.mjs';
+import { guides } from './lib/guides.mjs';
 
 const cfg = JSON.parse(fs.readFileSync('site.config.json', 'utf8'));
 const load = (f, d) => fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : d;
 const save = (f, d) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(d, null, 1) + '\n'); };
-const SITE = (process.env.SITE_URL || cfg.url).replace(/\/$/, '');
+const SITE = (process.env.SITE_URL || cfg.url).replace(/\/$/, '').replace(/^http:/, 'https:');
 const BASE = new URL(SITE + '/').pathname.replace(/\/$/, '');
 const OUT = 'public', link = p => BASE + p, abs = p => SITE + p;
 const prepareOnly = process.argv.includes('--prepare');
@@ -136,6 +137,9 @@ const listenOn = (apple = cfg.listen.apple, yt = true) => `<p class="listen">${[
 const follow = heading => `<section class="follow"><div class="wrap"><h2>${heading}</h2><p>Follow the show for free and Monday's episode turns up by itself. Want more? <a href="${cfg.links.Patreon}">Bonus episodes are on Patreon</a>.</p>${listenOn()}</div></section>`;
 const photo = (which, cls) => { const p = cfg.photos[which]; return p && fs.existsSync('assets/photos/' + p.file) ? `<img class="${cls}" src="${link('/assets/photos/' + p.file)}" alt="${esc(p.alt)}">` : ''; };
 
+// Words the speech engine keeps mishearing, corrected on every page.
+const fixes = (cfg.transcriptFixes || []).map(([from, to]) => [new RegExp(`\\b(?:${from})\\b`, 'gi'), to]);
+const correct = t => fixes.reduce((a, [from, to]) => a.replace(from, to), t);
 function transcript(e) {
   const t = load(`data/transcripts/${e.id}.json`, null);
   if (!t?.segments?.length) return `<section class="transcript"><h2>Transcript</h2><p class="muted">The transcript for this episode is still being made. It is added automatically with a Monday update.</p></section>`;
@@ -145,7 +149,7 @@ function transcript(e) {
     cur.t += (cur.t ? ' ' : '') + words; cur.n += words.split(/\s+/).length;
   }
   return `<section class="transcript"><h2>Transcript</h2><p class="muted">Made automatically, so expect the odd misheard name. Pick a time to jump there in the audio. Times can be off by a little when the ads change.</p>
-${paras.map(p => `<div class="para"><button type="button" data-seek="${Math.floor(p.s)}" aria-label="Play from ${clock(p.s)}">${clock(p.s)}</button><p>${esc(p.t)}</p></div>`).join('\n')}</section>`;
+${paras.map(p => `<div class="para"><button type="button" data-seek="${Math.floor(p.s)}" aria-label="Play from ${clock(p.s)}">${clock(p.s)}</button><p>${esc(correct(p.t))}</p></div>`).join('\n')}</section>`;
 }
 
 eps.forEach((e, i) => {
@@ -206,13 +210,17 @@ const filmed = eps.filter(e => e.video).slice(0, 48);
 page('/watch/', { title: `Watch | ${cfg.name}`, description: `Watch ${cfg.name} on YouTube: gear tests, trail experts and trip stories.`,
   body: `${banner('Watch the show', `<a class="btn" href="${cfg.listen.youtube}">${icon('YouTube')}Subscribe on YouTube</a>`)}<div class="wrap">
 <ul class="videos">${filmed.map(e => `<li><a class="yt" href="https://www.youtube.com/watch?v=${e.video.id}" data-yt="${e.video.id}" aria-label="Play ${esc(showTitle(e))}"><img src="https://i.ytimg.com/vi/${e.video.id}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"><span class="play">Play</span></a><a class="vt" href="${link(`/episodes/${e.slug}/`)}">${esc(showTitle(e))}</a></li>`).join('')}</ul></div>${follow('Rather listen?')}` });
+const guideList = `<ul class="videos">${guides.map(g => `<li><a class="gcard" href="${link(`/blog/f/${g.slug}/`)}"><img src="${link(`/assets/guides/${g.cover}`)}" alt="" width="955" height="570" loading="lazy">${esc(g.title)}</a></li>`).join('')}</ul>`;
+for (const g of guides) page(`/blog/f/${g.slug}/`, { title: `${g.title} | ${cfg.name}`, description: g.intro, type: 'article', image: abs(`/assets/guides/${g.cover}`),
+  head: json({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: g.title, datePublished: g.date, image: abs(`/assets/guides/${g.cover}`), author: { '@type': 'Organization', name: cfg.name }, url: abs(`/blog/f/${g.slug}/`) }),
+  body: `<article data-pagefind-body>${banner(esc(g.title), esc(g.intro))}<div class="wrap guide"><p class="muted">Published ${longDate(g.date + 'T18:00:00Z')}. ${esc(cfg.affiliateNote)}</p>${g.parts.map(p => typeof p === 'string' ? p : `<img src="${link(`/assets/guides/${p.file}`)}" alt="${esc(p.alt)}" width="955" height="570" loading="lazy">`).join('\n')}</div></article>${follow('Take us along')}` });
 const PER = 40, pages = Math.ceil(eps.length / PER), pageUrl = n => n === 1 ? '/episodes/' : `/episodes/page/${n}/`;
 for (let n = 1; n <= pages; n++) page(pageUrl(n), {
   title: `All episodes${n > 1 ? `, page ${n}` : ''} | ${cfg.name}`, description: `Every episode of ${cfg.name}, newest first, with audio, video and transcripts.`,
   body: `${banner('All episodes', `${eps.length} and counting. Every one has the audio, show notes and, where there is one, the video.`)}<div class="wrap">${n === 1 ? searchForm : ''}${list(eps.slice((n - 1) * PER, n * PER))}
 <nav class="pages" aria-label="Pages">${Array.from({ length: pages }, (_, k) => `<a href="${link(pageUrl(k + 1))}"${k + 1 === n ? ' aria-current="page"' : ''}>${k + 1}</a>`).join('')}</nav></div>`,
 });
-page('/topics/', { title: `Topics | ${cfg.name}`, description: 'Find episodes by subject, from ultralight gear to Bigfoot.', body: `${banner('Pick a trail', 'Every episode, sorted by what you want to talk about.')}<div class="wrap">${topicLinks}</div>` });
+page('/topics/', { title: `Topics | ${cfg.name}`, description: 'Find episodes by subject, from ultralight gear to Bigfoot.', body: `${banner('Pick a trail', 'Every episode, sorted by what you want to talk about.')}<div class="wrap"><section>${topicLinks}</section><section><h2>Written guides</h2>${guideList}</section></div>` });
 for (const t of cfg.topics.filter(topicCount)) page(`/topics/${t.slug}/`, {
   title: `${t.name} episodes | ${cfg.name}`, description: `${topicCount(t)} episodes about ${t.name.toLowerCase()} from ${cfg.name}, with audio, video and transcripts.`,
   body: `${banner(t.name, `${topicCount(t)} episodes, newest first.`)}<div class="wrap">${list(eps.filter(e => e.topics.includes(t.slug)))}</div>`,

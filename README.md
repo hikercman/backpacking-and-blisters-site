@@ -11,14 +11,13 @@ Rebuilds itself every Monday evening from the podcast feed and the YouTube chann
 5. Open the **Actions** tab, choose **Monday update**, and press **Run workflow**. The first run also makes a few transcripts, so give it up to two hours. When it goes green, the finished job shows the site's temporary address.
 6. In **Actions**, choose **Transcribe the back catalog** and press **Run workflow** once. After that it runs by itself, five nights a week, until every episode is done.
 
-## Move your domain over (only when you like what you see)
-
-Your current site goes dark at this point, so first copy anything you still want from it, including the three blog posts.
+## Move your domain over
 
 1. In **Settings > Pages**, type `backpackingandblisters.com` under **Custom domain** and save.
-2. At GoDaddy, open the domain's **DNS** page. Replace the existing `A` record for `@` with four: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`. Point the `www` CNAME at `YOUR-GITHUB-NAME.github.io`.
-3. Once **Enforce HTTPS** can be ticked in Settings > Pages, tick it. Run **Monday update** once more so every address uses the new domain.
-4. Cancel the GoDaddy *website* plan. Keep the *domain*.
+2. Straight away, run **Monday update** and wait for the green check. This rebuilds the site for its new address, so nothing is broken when the switch happens.
+3. At GoDaddy, open the domain's **DNS** page. Remove the `A` record for `@` that points at the old website, and add four `A` records for `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`. Change the `www` CNAME to `hikercman.github.io`. Leave the `NS` records alone.
+4. When it becomes available, tick **Enforce HTTPS** in Settings > Pages (up to a day).
+5. Once the new site loads at your address, cancel the GoDaddy *website* plan. Keep the *domain*.
 
 ## Tell Google about it (after the domain is moved)
 
@@ -36,7 +35,7 @@ Edit files on github.com with the pencil button, then run **Monday update** or w
 |---|---|
 | Links, host bios, topics, short cut or full video | `site.config.json` (`preferredVideo` is `clip` or `full`) |
 | A wrong or missing video | `data/video-overrides.json`: add `"490": "VIDEO_ID"` under `clip` or `full` |
-| A misheard word in a transcript | the episode's file in `data/transcripts` |
+| A misheard word in transcripts | `transcriptFixes` in `site.config.json` fixes it on every page |
 | Logo | replace `assets/logo.png` with a white logo on a transparent background |
 | Photos | replace a file in `assets/photos` with a new one of the same name: `carl.jpg`, `jesse.jpg`, `group.jpg`, or the two `welcome` sizes |
 | Welcome text and the "Start with these" episodes | `welcome` and `startHere` in `site.config.json` |

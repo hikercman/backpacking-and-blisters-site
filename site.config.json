@@ -52,7 +52,7 @@
   ],
   "redirects": {
     "/podcast": "/episodes/",
-    "/blog": "/episodes/",
+    "/blog": "/topics/",
     "/youtube": "/watch/"
   },
   "welcome": "Carl and Jesse talk gear, trail food and bad decisions, often with people who know better. There's a new episode every Monday.",
@@ -93,5 +93,51 @@
       "photo": "jesse.jpg",
       "alt": "Jesse smiling in the rain with a loaded pack and a bag of chips strapped on top"
     }
+  ],
+  "transcriptFixes": [
+    [
+      "This is \\w+([.,]?) (one) network",
+      "This is Bleav$1 $2 network"
+    ],
+    [
+      "Carl Man(?:j|dr)\\w+",
+      "Carl Mandrioli"
+    ],
+    [
+      "Man-Dreoli",
+      "Mandrioli"
+    ],
+    [
+      "tips and tails",
+      "tips and tales"
+    ],
+    [
+      "Backpack Wishes",
+      "Backpacking & Blisters"
+    ],
+    [
+      "backpacking blisters",
+      "Backpacking & Blisters"
+    ],
+    [
+      "Michael McAnally",
+      "Michael McInally"
+    ],
+    [
+      "Coola Cloth",
+      "Kula Cloth"
+    ],
+    [
+      "Vermont lawn trail",
+      "Vermont Long Trail"
+    ],
+    [
+      "Veruscan",
+      "VeriScan"
+    ],
+    [
+      "Jesse M[ao]n(?:t|d)(?:a|ai|ay|ae|eye|y|ie|i)s?",
+      "Jesse Mantai"
+    ]
   ]
 }
