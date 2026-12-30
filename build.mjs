@@ -121,6 +121,8 @@ ${body}
 <p class="small">\u00a9 ${new Date().getFullYear()} Backpacking and Blisters LLC</p>
 </div></footer>
 <script src="${link('/assets/site.js')}" defer></script>
+${cfg.goatcounter ? `<script>window.goatcounter=${url === '/404.html' ? '{}' : JSON.stringify({ path: url })}</script>
+<script data-goatcounter="https://${cfg.goatcounter}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>` : ''}
 </body>
 </html>`;
   const f = path.join(OUT, url, url.endsWith('.html') ? '' : 'index.html');
@@ -131,8 +133,8 @@ ${body}
 const thumb = e => `<img src="${esc(art(e.image))}" width="480" height="480" alt="" loading="lazy">`;
 const card = e => `<li class="card"><a href="${link(`/episodes/${e.slug}/`)}">${thumb(e)}<span class="card-text"><strong>${esc(showTitle(e))}</strong><span class="meta">${longDate(e.date)}, ${mins(e.duration)}</span></span></a></li>`;
 const list = es => `<ul class="cards">${es.map(card).join('')}</ul>`;
-const player = e => `<div class="player" data-dur="${e.duration}"><audio controls preload="none" src="${esc(e.audio)}" aria-label="Listen to ${esc(showTitle(e))}"></audio></div>`;
-const video = (v, title) => `<a class="yt" href="https://www.youtube.com/watch?v=${v.id}" data-yt="${v.id}" aria-label="Play the video: ${esc(title)}"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"><span class="play">Play video</span></a>`;
+const player = e => `<div class="player" data-dur="${e.duration}" data-ep="${e.slug}"><audio controls preload="none" src="${esc(e.audio)}" aria-label="Listen to ${esc(showTitle(e))}"></audio></div>`;
+const video = (v, title, slug) => `<a class="yt" data-ep="${slug}" href="https://www.youtube.com/watch?v=${v.id}" data-yt="${v.id}" aria-label="Play the video: ${esc(title)}"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"><span class="play">Play video</span></a>`;
 const listenOn = (apple = cfg.listen.apple, yt = true) => `<p class="listen">${[['Apple Podcasts', apple], ['Spotify', cfg.listen.spotify], ['iHeart', cfg.listen.iheart], ...(yt ? [['YouTube', cfg.listen.youtube]] : [])].map(([n, h]) => `<a class="btn" href="${esc(h)}">${icon(n)}${n}</a>`).join('')}</p>`;
 const follow = heading => `<section class="follow"><div class="wrap"><h2>${heading}</h2><p>Follow the show for free and Monday's episode turns up by itself. Want more? <a href="${cfg.links.Patreon}">Bonus episodes are on Patreon</a>.</p>${listenOn()}</div></section>`;
 const photo = (which, cls) => { const p = cfg.photos[which]; return p && fs.existsSync('assets/photos/' + p.file) ? `<img class="${cls}" src="${link('/assets/photos/' + p.file)}" alt="${esc(p.alt)}">` : ''; };
@@ -166,7 +168,7 @@ ${player(e)}
 </div></div></div>
 <div class="wrap ep">
 ${v ? `<section class="video" data-pagefind-ignore><h2>${v.kind === 'full' ? 'Watch the episode' : 'Watch the highlights'}</h2>
-${video(v, title)}
+${video(v, title, e.slug)}
 ${v.kind === 'clip' && v.full ? `<p><a href="https://www.youtube.com/watch?v=${v.full}">Full episode on YouTube</a></p>` : ''}</section>` : ''}
 <section class="notes">${e.notes || `<p>${esc(e.summary)}</p>`}
 ${e.topics.length ? `<p class="topics" data-pagefind-ignore>${cfg.topics.filter(t => e.topics.includes(t.slug)).map(t => `<a href="${link(`/topics/${t.slug}/`)}">${t.name}</a>`).join('')}</p>` : ''}
@@ -195,7 +197,7 @@ page('/', {
   body: `<section class="hero">${fs.existsSync('assets/photos/welcome-2200.webp') ? `<picture><img src="${link('/assets/photos/welcome-2200.webp')}" srcset="${link('/assets/photos/welcome-1100.webp')} 1100w, ${link('/assets/photos/welcome-2200.webp')} 2200w" sizes="100vw" width="2200" height="1238" alt="${esc(cfg.photos.welcome.alt)}" fetchpriority="high"></picture>` : ''}<div class="wrap">
 <div><h1>${esc(cfg.tagline)}</h1><p>${esc(cfg.welcome)}</p>${listenOn()}</div>
 </div></section>
-<section class="latest"><div class="wrap">${top.video ? video(top.video, showTitle(top)) : `<img class="plain" src="${esc(art(top.image, 640))}" width="640" height="640" alt="">`}
+<section class="latest"><div class="wrap">${top.video ? video(top.video, showTitle(top), top.slug) : `<img class="plain" src="${esc(art(top.image, 640))}" width="640" height="640" alt="">`}
 <div><p class="kicker">New this week</p><h2><a href="${link(`/episodes/${top.slug}/`)}">${esc(showTitle(top))}</a></h2>
 <p>${esc(cut(text(withoutHost(esc(top.summary), cfg.keepOffWelcomePage)), 210))}</p>${player(top)}<p class="more"><a href="${link(`/episodes/${top.slug}/`)}">Show notes and transcript</a></p></div></div></section>
 <div class="wrap">
@@ -209,7 +211,7 @@ ${follow('Never miss a Monday')}`,
 const filmed = eps.filter(e => e.video).slice(0, 48);
 page('/watch/', { title: `Watch | ${cfg.name}`, description: `Watch ${cfg.name} on YouTube: gear tests, trail experts and trip stories.`,
   body: `${banner('Watch the show', `<a class="btn" href="${cfg.listen.youtube}">${icon('YouTube')}Subscribe on YouTube</a>`)}<div class="wrap">
-<ul class="videos">${filmed.map(e => `<li><a class="yt" href="https://www.youtube.com/watch?v=${e.video.id}" data-yt="${e.video.id}" aria-label="Play ${esc(showTitle(e))}"><img src="https://i.ytimg.com/vi/${e.video.id}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"><span class="play">Play</span></a><a class="vt" href="${link(`/episodes/${e.slug}/`)}">${esc(showTitle(e))}</a></li>`).join('')}</ul></div>${follow('Rather listen?')}` });
+<ul class="videos">${filmed.map(e => `<li><a class="yt" data-ep="${e.slug}" href="https://www.youtube.com/watch?v=${e.video.id}" data-yt="${e.video.id}" aria-label="Play ${esc(showTitle(e))}"><img src="https://i.ytimg.com/vi/${e.video.id}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"><span class="play">Play</span></a><a class="vt" href="${link(`/episodes/${e.slug}/`)}">${esc(showTitle(e))}</a></li>`).join('')}</ul></div>${follow('Rather listen?')}` });
 const guideList = `<ul class="videos">${guides.map(g => `<li><a class="gcard" href="${link(`/blog/f/${g.slug}/`)}"><img src="${link(`/assets/guides/${g.cover}`)}" alt="" width="955" height="570" loading="lazy">${esc(g.title)}</a></li>`).join('')}</ul>`;
 for (const g of guides) page(`/blog/f/${g.slug}/`, { title: `${g.title} | ${cfg.name}`, description: g.intro, type: 'article', image: abs(`/assets/guides/${g.cover}`),
   head: json({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: g.title, datePublished: g.date, image: abs(`/assets/guides/${g.cover}`), author: { '@type': 'Organization', name: cfg.name }, url: abs(`/blog/f/${g.slug}/`) }),

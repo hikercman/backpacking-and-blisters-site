@@ -1,3 +1,11 @@
+// Visitor counts (GoatCounter): plays per episode, and clicks out to the podcast apps.
+const tally = (path, title) => { try { window.goatcounter?.count?.({ path, title, event: true }); } catch {} };
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('a[href^="http"], a[href^="mailto:"]'); if (!a || a.dataset.yt) return;
+  const site = [['podcasts.apple.com', 'Apple Podcasts'], ['open.spotify.com', 'Spotify'], ['iheart.com', 'iHeart'], ['youtube.com', 'YouTube'], ['patreon.com', 'Patreon'], ['instagram.com', 'Instagram'], ['facebook.com', 'Facebook'], ['mailto:', 'Email']].find(([k]) => a.href.includes(k));
+  if (site) tally('click-' + site[1].toLowerCase().replace(' ', '-'), 'Clicked: ' + site[1]);
+}, true);
+document.querySelectorAll('.player').forEach(p => p.querySelector('audio').addEventListener('play', () => tally('audio/' + p.dataset.ep, 'Audio play: ' + p.dataset.ep), { once: true }));
 // Audio player. Without JavaScript the browser's own controls stay in place.
 const clock = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
 document.querySelectorAll('.player').forEach(box => {
@@ -23,6 +31,7 @@ document.querySelectorAll('.player').forEach(box => {
 document.querySelectorAll('[data-yt]').forEach(a => a.addEventListener('click', ev => {
   if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
   ev.preventDefault();
+  tally('video/' + a.dataset.ep, 'Video play: ' + a.dataset.ep);
   document.querySelectorAll('audio').forEach(p => p.pause());
   const box = document.createElement('div'), f = document.createElement('iframe');
   box.className = 'yt';
