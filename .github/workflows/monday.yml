@@ -1,9 +1,9 @@
 name: Monday update
 on:
   schedule:
-    # 01:17 UTC Tuesday = 6:17pm Monday in Denver (7:17pm in summer).
-    # Late on purpose: Monday's video goes up at 11am.
-    - cron: "17 1 * * 2"
+    # Noon Monday, Mountain Time, all year. An hour after Monday's video goes up.
+    - cron: "0 12 * * 1"
+      timezone: "America/Denver"
   workflow_dispatch: # the "Run workflow" button
 permissions:
   contents: write
