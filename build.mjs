@@ -1,9 +1,10 @@
 // Turns the podcast feed into the whole website. Run by .github/workflows/monday.yml
 import fs from 'node:fs';
 import path from 'node:path';
-import { parseFeed, splitNotes, withoutHost, esc, art, text } from './lib/feed.mjs';
+import { parseFeed, splitNotes, gearList, withoutHost, esc, art, text } from './lib/feed.mjs';
 import { listVideos } from './lib/youtube.mjs';
 import { buildMatcher } from './lib/match.mjs';
+import { findPhotos } from './lib/gear.mjs';
 import { guides } from './lib/guides.mjs';
 
 const cfg = JSON.parse(fs.readFileSync('site.config.json', 'utf8'));
@@ -22,6 +23,11 @@ const known = load('data/episodes.json', {});
 const knownCount = Object.keys(known).length;
 // A half-empty feed must never wipe the site: stop, and last week's site stays up.
 if (!all.length || all.length < knownCount * 0.8) throw new Error(`Feed has ${all.length} episodes but ${knownCount} are known. Stopping so nothing is lost.`);
+// The newest episode with a proper gear list wins; if none has one, last week's list stays.
+const gear = all.slice(0, 15).map(e => gearList(e.html)).find(g => g.length >= 5) || load('data/gear.json', []);
+// Swaps made on the site hold even while the show notes still list the old item.
+for (const g of gear) { const s = (cfg.gearSwaps || []).find(s => g.name.toLowerCase().includes(s.replace.toLowerCase())); if (s) Object.assign(g, { name: s.name, link: s.link }); }
+if (gear.length) save('data/gear.json', gear);
 splitNotes(all);
 
 // ---- 2. videos --------------------------------------------------------------
@@ -58,6 +64,8 @@ if (prepareOnly && !process.env.FEED_FILE) try {
   const j = await (await fetch(`https://itunes.apple.com/lookup?id=${cfg.appleId}&media=podcast&entity=podcastEpisode&limit=200`)).json();
   for (const r of j.results) if (known[r.episodeGuid] && r.trackViewUrl) known[r.episodeGuid].apple = r.trackViewUrl.replace(/&uo=\d+/, '');
 } catch (e) { console.warn('::warning::Apple links not refreshed: ' + e.message); }
+const gearInfo = load('data/gear-photos.json', {});
+if (prepareOnly && !process.env.FEED_FILE && await findPhotos(gear, gearInfo)) save('data/gear-photos.json', gearInfo);
 const other = { clip: 'full', full: 'clip' };
 for (const e of all) {
   const v = known[e.guid]?.videos || {}, kind = v[cfg.preferredVideo] ? cfg.preferredVideo : other[cfg.preferredVideo];
@@ -86,7 +94,7 @@ for (const e of eps) e.topics = cfg.topics.filter(t => new RegExp(t.match, 'i').
 const ICONS = { 'Apple Podcasts': 'applepodcasts', Spotify: 'spotify', iHeart: 'iheartradio', YouTube: 'youtube', Patreon: 'patreon', Instagram: 'instagram', Facebook: 'facebook' };
 const icon = n => ICONS[n] ? `<i class="ic" style="--i:url(${link(`/assets/icons/${ICONS[n]}.svg`)})" aria-hidden="true"></i>` : '';
 const banner = (h, sub = '') => `<div class="banner"><div class="wrap"><h1>${h}</h1>${sub ? `<p>${sub}</p>` : ''}</div></div>`;
-const nav = [['/episodes/', 'Episodes'], ['/watch/', 'Watch'], ['/topics/', 'Topics'], ['/search/', 'Search'], ['/about/', 'About']];
+const nav = [['/episodes/', 'Episodes'], ['/watch/', 'Watch'], ['/topics/', 'Topics'], ...(gear.length ? [['/gear-we-use/', 'Gear<span class="wide"> We Use</span>']] : []), ['/search/', 'Search'], ['/about/', 'About']];
 function page(url, { title, description, body, head = '', image = cover, index = true, type = 'website' }) {
   const html = `<!doctype html>
 <html lang="en">
@@ -227,6 +235,13 @@ for (const t of cfg.topics.filter(topicCount)) page(`/topics/${t.slug}/`, {
   title: `${t.name} episodes | ${cfg.name}`, description: `${topicCount(t)} episodes about ${t.name.toLowerCase()} from ${cfg.name}, with audio, video and transcripts.`,
   body: `${banner(t.name, `${topicCount(t)} episodes, newest first.`)}<div class="wrap">${list(eps.filter(e => e.topics.includes(t.slug)))}</div>`,
 });
+if (gear.length) page('/gear-we-use/', { title: `Gear We Use | ${cfg.name}`, description: `The backpacking gear Carl and Jesse use and recommend: ${gear.slice(0, 6).map(g => g.category.toLowerCase()).join(', ')} and more.`,
+  body: `${banner('Gear We Use', 'Our favorite backpacking gear, straight from the show notes.')}<div class="wrap" data-pagefind-body><p class="muted">${esc(cfg.affiliateNote)}</p>
+<ul class="gear">${gear.map(g => {
+    const info = gearInfo[g.link || g.name] || {}, href = g.link || info.link, name = (cfg.gearNameFixes || []).reduce((a, [from, to]) => a.replaceAll(from, to), g.name);
+    const inner = `<span class="gear-photo${info.fill ? ' fill' : ''}">${info.image ? `<img src="${esc(info.image)}" alt=""${typeof info.fill === 'string' ? ` style="object-position:${esc(info.fill)}"` : ''} loading="lazy" onerror="this.remove()">` : ''}</span><span class="gear-cat">${esc(g.category)}</span><strong>${esc(name)}</strong>`;
+    return `<li>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener${g.link ? ' sponsored' : ''}" data-gear="${esc(name)}">${inner}</a>` : `<div>${inner}</div>`}</li>`;
+  }).join('')}</ul></div>${follow('Hear how it holds up')}` });
 page('/search/', { title: `Search | ${cfg.name}`, description: 'Search every episode and transcript.', index: false,
   head: `<link rel="stylesheet" href="${link('/pagefind/pagefind-ui.css')}">`,
   body: `${banner('Search')}<div class="wrap"><div id="search" data-bundle="${link('/pagefind/')}"><p class="muted">Loading search. It needs JavaScript turned on.</p></div></div><script src="${link('/pagefind/pagefind-ui.js')}" defer></script>` });

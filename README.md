@@ -1,6 +1,6 @@
 # Backpacking & Blisters website
 
-Rebuilds itself every Monday evening from the podcast feed and the YouTube channel. No monthly fee.
+Rebuilds itself every Monday at noon, Mountain Time, from the podcast feed and the YouTube channel. No monthly fee.
 
 ## Put it online (once)
 
@@ -25,7 +25,7 @@ At search.google.com/search-console, add `backpackingandblisters.com`, then unde
 
 ## What happens each Monday
 
-At 6:17pm Denver time in winter (7:17pm in summer; GitHub can start late), it reads the feed, makes a page for each new episode, attaches the video with the matching title, transcribes the audio, updates search and publishes. If the feed is broken or half empty it stops, and last week's site stays up.
+It starts at noon Mountain Time (GitHub can start late) and finishes within the hour or so. It reads the feed, makes a page for each new episode, attaches the video with the matching title, transcribes the audio, updates search and publishes. If the feed is broken or half empty it stops, and last week's site stays up.
 
 ## Changing things
 
@@ -37,6 +37,7 @@ Edit files on github.com with the pencil button, then run **Monday update** or w
 | A wrong or missing video | `data/video-overrides.json`: add `"490": "VIDEO_ID"` under `clip` or `full` |
 | A misheard word in transcripts | `transcriptFixes` in `site.config.json` fixes it on every page |
 | Logo | replace `assets/logo.png` with a white logo on a transparent background |
+| Gear We Use page | the "Our Favorite Gear" list in your show notes; the newest episode's list is used. To swap an item on the site only, add it to `gearSwaps` in `site.config.json`. To change a picture, edit `image` for that link in `data/gear-photos.json` |
 | Photos | replace a file in `assets/photos` with a new one of the same name: `carl.jpg`, `jesse.jpg`, `group.jpg`, or the two `welcome` sizes |
 | Welcome text and the "Start with these" episodes | `welcome` and `startHere` in `site.config.json` |
 | Colors and layout | `assets/site.css` |

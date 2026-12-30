@@ -6,6 +6,7 @@ document.addEventListener('click', ev => {
   if (site) tally('click-' + site[1].toLowerCase().replace(' ', '-'), 'Clicked: ' + site[1]);
 }, true);
 document.querySelectorAll('.player').forEach(p => p.querySelector('audio').addEventListener('play', () => tally('audio/' + p.dataset.ep, 'Audio play: ' + p.dataset.ep), { once: true }));
+document.querySelectorAll('[data-gear]').forEach(a => a.addEventListener('click', () => tally('gear/' + a.dataset.gear.toLowerCase().replace(/[^a-z0-9]+/g, '-'), 'Gear link: ' + a.dataset.gear)));
 // Audio player. Without JavaScript the browser's own controls stay in place.
 const clock = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
 document.querySelectorAll('.player').forEach(box => {

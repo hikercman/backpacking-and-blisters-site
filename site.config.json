@@ -75,7 +75,7 @@
     },
     "group": {
       "file": "group.jpg",
-      "alt": "Carl, Jesse and two friends in rain jackets and full packs, stopped in the forest"
+      "alt": "Carl, Jesse and two friends with full packs, laughing on a rocky slope below a snow-streaked peak"
     }
   },
   "keepOffWelcomePage": "Derek",
@@ -138,6 +138,19 @@
     [
       "Jesse M[ao]n(?:t|d)(?:a|ai|ay|ae|eye|y|ie|i)s?",
       "Jesse Mantai"
+    ]
+  ],
+  "gearSwaps": [
+    {
+      "replace": "Gregory Baltoro",
+      "name": "RADL Pack 01",
+      "link": "https://shopradl.com/products/pack-001-oxblood-red"
+    }
+  ],
+  "gearNameFixes": [
+    [
+      "Parscec",
+      "Parsec"
     ]
   ],
   "goatcounter": "backpackingblisters"
