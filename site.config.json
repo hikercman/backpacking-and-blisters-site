@@ -53,7 +53,11 @@
   "redirects": {
     "/podcast": "/episodes/",
     "/blog": "/topics/",
-    "/youtube": "/watch/"
+    "/youtube": "/watch/",
+    "/merch": "/",
+    "/blog/f/norman-lake-banff-backpacking-hiking-guide": "/topics/trip-planning/",
+    "/blog/f/canyonlands-backpacking-guide---the-best-route": "/topics/trip-planning/",
+    "/blog/f/the-best-backpacking-gear-2022": "/gear-we-use/"
   },
   "welcome": "Carl and Jesse talk gear, trail food and bad decisions, often with people who know better. There's a new episode every Monday.",
   "listen": {
@@ -100,7 +104,7 @@
       "This is Bleav$1 $2 network"
     ],
     [
-      "Carl Man(?:j|dr)\\w+",
+      "Carl Man(?:j|dr|r|t)\\w+",
       "Carl Mandrioli"
     ],
     [
@@ -139,6 +143,14 @@
       "Jesse M[ao]n(?:t|d)(?:a|ai|ay|ae|eye|y|ie|i)s?",
       "Jesse Mantai"
     ]
+  ],
+  "gearExtras": [
+    {
+      "category": "Fun Extra",
+      "name": "Summit Something Flags",
+      "link": "https://summitsomething.com/collections/half-dome",
+      "image": "https://cdn.shopify.com/s/files/1/0862/9279/1618/files/SummitFlag-HalfDome_Charcoal_b984043a-0192-4a56-8d8e-b77eb784d459.png?v=1729607242&width=600"
+    }
   ],
   "gearSwaps": [
     {

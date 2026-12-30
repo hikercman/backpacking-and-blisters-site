@@ -5,7 +5,6 @@ import { parseFeed, splitNotes, gearList, withoutHost, esc, art, text } from './
 import { listVideos } from './lib/youtube.mjs';
 import { buildMatcher } from './lib/match.mjs';
 import { findPhotos } from './lib/gear.mjs';
-import { guides } from './lib/guides.mjs';
 
 const cfg = JSON.parse(fs.readFileSync('site.config.json', 'utf8'));
 const load = (f, d) => fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : d;
@@ -28,6 +27,8 @@ const gear = all.slice(0, 15).map(e => gearList(e.html)).find(g => g.length >= 5
 // Swaps made on the site hold even while the show notes still list the old item.
 for (const g of gear) { const s = (cfg.gearSwaps || []).find(s => g.name.toLowerCase().includes(s.replace.toLowerCase())); if (s) Object.assign(g, { name: s.name, link: s.link }); }
 if (gear.length) save('data/gear.json', gear);
+// Items that are only on the website, added after the show notes' list.
+if (gear.length) gear.push(...(cfg.gearExtras || []));
 splitNotes(all);
 
 // ---- 2. videos --------------------------------------------------------------
@@ -65,7 +66,7 @@ if (prepareOnly && !process.env.FEED_FILE) try {
   for (const r of j.results) if (known[r.episodeGuid] && r.trackViewUrl) known[r.episodeGuid].apple = r.trackViewUrl.replace(/&uo=\d+/, '');
 } catch (e) { console.warn('::warning::Apple links not refreshed: ' + e.message); }
 const gearInfo = load('data/gear-photos.json', {});
-if (prepareOnly && !process.env.FEED_FILE && await findPhotos(gear, gearInfo)) save('data/gear-photos.json', gearInfo);
+if (prepareOnly && !process.env.FEED_FILE && await findPhotos(gear.filter(g => !g.image), gearInfo)) save('data/gear-photos.json', gearInfo);
 const other = { clip: 'full', full: 'clip' };
 for (const e of all) {
   const v = known[e.guid]?.videos || {}, kind = v[cfg.preferredVideo] ? cfg.preferredVideo : other[cfg.preferredVideo];
@@ -80,7 +81,7 @@ if (prepareOnly) { console.log(`Ready: ${eps.length} episodes, ${eps.filter(e =>
 
 // ---- 3. pages ---------------------------------------------------------------
 fs.rmSync(OUT, { recursive: true, force: true });
-fs.cpSync('assets', OUT + '/assets', { recursive: true });
+fs.cpSync('assets', OUT + '/assets', { recursive: true, filter: f => !/assets[\\/]guides/.test(f) });
 const urls = [];
 const longDate = d => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Denver' });
 const mins = s => `${Math.max(1, Math.round(s / 60))} min`;
@@ -129,6 +130,10 @@ ${body}
 <p class="small">\u00a9 ${new Date().getFullYear()} Backpacking and Blisters LLC</p>
 </div></footer>
 <script src="${link('/assets/site.js')}" defer></script>
+<script>
+// Videos open on YouTube, where the view counts and people can subscribe. (YouTube does not count views that autoplay inside another site.)
+document.querySelectorAll('a.yt').forEach(a => a.addEventListener('click', () => { document.querySelectorAll('audio').forEach(p => p.pause()); try { window.goatcounter?.count?.({ path: 'video/' + a.dataset.ep, title: 'Video click: ' + a.dataset.ep, event: true }); } catch {} }));
+</script>
 ${cfg.goatcounter ? `<script>window.goatcounter=${url === '/404.html' ? '{}' : JSON.stringify({ path: url })}</script>
 <script data-goatcounter="https://${cfg.goatcounter}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>` : ''}
 </body>
@@ -142,7 +147,7 @@ const thumb = e => `<img src="${esc(art(e.image))}" width="480" height="480" alt
 const card = e => `<li class="card"><a href="${link(`/episodes/${e.slug}/`)}">${thumb(e)}<span class="card-text"><strong>${esc(showTitle(e))}</strong><span class="meta">${longDate(e.date)}, ${mins(e.duration)}</span></span></a></li>`;
 const list = es => `<ul class="cards">${es.map(card).join('')}</ul>`;
 const player = e => `<div class="player" data-dur="${e.duration}" data-ep="${e.slug}"><audio controls preload="none" src="${esc(e.audio)}" aria-label="Listen to ${esc(showTitle(e))}"></audio></div>`;
-const video = (v, title, slug) => `<a class="yt" data-ep="${slug}" href="https://www.youtube.com/watch?v=${v.id}" data-yt="${v.id}" aria-label="Play the video: ${esc(title)}"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"><span class="play">Play video</span></a>`;
+const video = (v, title, slug) => `<a class="yt" data-ep="${slug}" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener" aria-label="Watch on YouTube: ${esc(title)}"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"><span class="play">Watch on YouTube</span></a>`;
 const listenOn = (apple = cfg.listen.apple, yt = true) => `<p class="listen">${[['Apple Podcasts', apple], ['Spotify', cfg.listen.spotify], ['iHeart', cfg.listen.iheart], ...(yt ? [['YouTube', cfg.listen.youtube]] : [])].map(([n, h]) => `<a class="btn" href="${esc(h)}">${icon(n)}${n}</a>`).join('')}</p>`;
 const follow = heading => `<section class="follow"><div class="wrap"><h2>${heading}</h2><p>Follow the show for free and Monday's episode turns up by itself. Want more? <a href="${cfg.links.Patreon}">Bonus episodes are on Patreon</a>.</p>${listenOn()}</div></section>`;
 const photo = (which, cls) => { const p = cfg.photos[which]; return p && fs.existsSync('assets/photos/' + p.file) ? `<img class="${cls}" src="${link('/assets/photos/' + p.file)}" alt="${esc(p.alt)}">` : ''; };
@@ -177,7 +182,7 @@ ${player(e)}
 <div class="wrap ep">
 ${v ? `<section class="video" data-pagefind-ignore><h2>${v.kind === 'full' ? 'Watch the episode' : 'Watch the highlights'}</h2>
 ${video(v, title, e.slug)}
-${v.kind === 'clip' && v.full ? `<p><a href="https://www.youtube.com/watch?v=${v.full}">Full episode on YouTube</a></p>` : ''}</section>` : ''}
+${v.kind === 'clip' && v.full ? `<p><a href="https://www.youtube.com/watch?v=${v.full}" target="_blank" rel="noopener">Full episode on YouTube</a></p>` : ''}<p><a class="btn" href="${cfg.listen.youtube}" target="_blank" rel="noopener">${icon('YouTube')}Subscribe on YouTube</a></p></section>` : ''}
 <section class="notes">${e.notes || `<p>${esc(e.summary)}</p>`}
 ${e.topics.length ? `<p class="topics" data-pagefind-ignore>${cfg.topics.filter(t => e.topics.includes(t.slug)).map(t => `<a href="${link(`/topics/${t.slug}/`)}">${t.name}</a>`).join('')}</p>` : ''}
 ${e.extra ? `<details data-pagefind-ignore><summary>Gear, sponsors and links</summary><p class="muted">${esc(cfg.affiliateNote)}</p>${e.extra}</details>` : ''}</section>
@@ -219,26 +224,22 @@ ${follow('Never miss a Monday')}`,
 const filmed = eps.filter(e => e.video).slice(0, 48);
 page('/watch/', { title: `Watch | ${cfg.name}`, description: `Watch ${cfg.name} on YouTube: gear tests, trail experts and trip stories.`,
   body: `${banner('Watch the show', `<a class="btn" href="${cfg.listen.youtube}">${icon('YouTube')}Subscribe on YouTube</a>`)}<div class="wrap">
-<ul class="videos">${filmed.map(e => `<li><a class="yt" data-ep="${e.slug}" href="https://www.youtube.com/watch?v=${e.video.id}" data-yt="${e.video.id}" aria-label="Play ${esc(showTitle(e))}"><img src="https://i.ytimg.com/vi/${e.video.id}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"><span class="play">Play</span></a><a class="vt" href="${link(`/episodes/${e.slug}/`)}">${esc(showTitle(e))}</a></li>`).join('')}</ul></div>${follow('Rather listen?')}` });
-const guideList = `<ul class="videos">${guides.map(g => `<li><a class="gcard" href="${link(`/blog/f/${g.slug}/`)}"><img src="${link(`/assets/guides/${g.cover}`)}" alt="" width="955" height="570" loading="lazy">${esc(g.title)}</a></li>`).join('')}</ul>`;
-for (const g of guides) page(`/blog/f/${g.slug}/`, { title: `${g.title} | ${cfg.name}`, description: g.intro, type: 'article', image: abs(`/assets/guides/${g.cover}`),
-  head: json({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: g.title, datePublished: g.date, image: abs(`/assets/guides/${g.cover}`), author: { '@type': 'Organization', name: cfg.name }, url: abs(`/blog/f/${g.slug}/`) }),
-  body: `<article data-pagefind-body>${banner(esc(g.title), esc(g.intro))}<div class="wrap guide"><p class="muted">Published ${longDate(g.date + 'T18:00:00Z')}. ${esc(cfg.affiliateNote)}</p>${g.parts.map(p => typeof p === 'string' ? p : `<img src="${link(`/assets/guides/${p.file}`)}" alt="${esc(p.alt)}" width="955" height="570" loading="lazy">`).join('\n')}</div></article>${follow('Take us along')}` });
+<ul class="videos">${filmed.map(e => `<li><a class="yt" data-ep="${e.slug}" href="https://www.youtube.com/watch?v=${e.video.id}" target="_blank" rel="noopener" aria-label="Watch on YouTube: ${esc(showTitle(e))}"><img src="https://i.ytimg.com/vi/${e.video.id}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"><span class="play">Watch on YouTube</span></a><a class="vt" href="${link(`/episodes/${e.slug}/`)}">${esc(showTitle(e))}</a></li>`).join('')}</ul></div>${follow('Rather listen?')}` });
 const PER = 40, pages = Math.ceil(eps.length / PER), pageUrl = n => n === 1 ? '/episodes/' : `/episodes/page/${n}/`;
 for (let n = 1; n <= pages; n++) page(pageUrl(n), {
   title: `All episodes${n > 1 ? `, page ${n}` : ''} | ${cfg.name}`, description: `Every episode of ${cfg.name}, newest first, with audio, video and transcripts.`,
   body: `${banner('All episodes', `${eps.length} and counting. Every one has the audio, show notes and, where there is one, the video.`)}<div class="wrap">${n === 1 ? searchForm : ''}${list(eps.slice((n - 1) * PER, n * PER))}
 <nav class="pages" aria-label="Pages">${Array.from({ length: pages }, (_, k) => `<a href="${link(pageUrl(k + 1))}"${k + 1 === n ? ' aria-current="page"' : ''}>${k + 1}</a>`).join('')}</nav></div>`,
 });
-page('/topics/', { title: `Topics | ${cfg.name}`, description: 'Find episodes by subject, from ultralight gear to Bigfoot.', body: `${banner('Pick a trail', 'Every episode, sorted by what you want to talk about.')}<div class="wrap"><section>${topicLinks}</section><section><h2>Written guides</h2>${guideList}</section></div>` });
+page('/topics/', { title: `Topics | ${cfg.name}`, description: 'Find episodes by subject, from ultralight gear to Bigfoot.', body: `${banner('Pick a trail', 'Every episode, sorted by what you want to talk about.')}<div class="wrap"><section>${topicLinks}</section></div>` });
 for (const t of cfg.topics.filter(topicCount)) page(`/topics/${t.slug}/`, {
   title: `${t.name} episodes | ${cfg.name}`, description: `${topicCount(t)} episodes about ${t.name.toLowerCase()} from ${cfg.name}, with audio, video and transcripts.`,
   body: `${banner(t.name, `${topicCount(t)} episodes, newest first.`)}<div class="wrap">${list(eps.filter(e => e.topics.includes(t.slug)))}</div>`,
 });
 if (gear.length) page('/gear-we-use/', { title: `Gear We Use | ${cfg.name}`, description: `The backpacking gear Carl and Jesse use and recommend: ${gear.slice(0, 6).map(g => g.category.toLowerCase()).join(', ')} and more.`,
-  body: `${banner('Gear We Use', 'Our favorite backpacking gear, straight from the show notes.')}<div class="wrap" data-pagefind-body><p class="muted">${esc(cfg.affiliateNote)}</p>
+  body: `${banner('Gear We Use', 'Our favorite backpacking gear.')}<div class="wrap" data-pagefind-body><p class="muted">${esc(cfg.affiliateNote)}</p>
 <ul class="gear">${gear.map(g => {
-    const info = gearInfo[g.link || g.name] || {}, href = g.link || info.link, name = (cfg.gearNameFixes || []).reduce((a, [from, to]) => a.replaceAll(from, to), g.name);
+    const info = g.image ? g : gearInfo[g.link || g.name] || {}, href = g.link || info.link, name = (cfg.gearNameFixes || []).reduce((a, [from, to]) => a.replaceAll(from, to), g.name);
     const inner = `<span class="gear-photo${info.fill ? ' fill' : ''}">${info.image ? `<img src="${esc(info.image)}" alt=""${typeof info.fill === 'string' ? ` style="object-position:${esc(info.fill)}"` : ''} loading="lazy" onerror="this.remove()">` : ''}</span><span class="gear-cat">${esc(g.category)}</span><strong>${esc(name)}</strong>`;
     return `<li>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener${g.link ? ' sponsored' : ''}" data-gear="${esc(name)}">${inner}</a>` : `<div>${inner}</div>`}</li>`;
   }).join('')}</ul></div>${follow('Hear how it holds up')}` });
