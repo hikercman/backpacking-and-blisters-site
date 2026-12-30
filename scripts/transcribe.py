@@ -4,7 +4,7 @@ usage: transcribe.py --minutes 100 --max 5
 Stops starting new episodes once the time is up. Each transcript is saved as soon
 as it is done, so an interrupted run loses at most one episode.
 """
-import argparse, json, os, shutil, sys, tempfile, time, urllib.request
+import argparse, json, os, shutil, subprocess, sys, tempfile, time, urllib.request
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--minutes", type=float, default=100)
@@ -18,6 +18,12 @@ todo = [e for e in json.load(open(".cache/audio.json")) if not os.path.exists(f"
 print(f"{len(todo)} episodes need a transcript")
 if not todo:
     sys.exit(0)
+
+# Exact versions known to work together. Newer releases of "av" broke audio
+# reading once, so these only change on purpose.
+PINNED = ["faster-whisper==1.2.1", "av==16.1.0", "ctranslate2==4.9.5", "onnxruntime==1.32.0", "numpy==2.6.0", "tokenizers==0.23.3"]
+if os.environ.get("GITHUB_ACTIONS"):
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", *PINNED], check=True)
 
 from faster_whisper import WhisperModel
 model = WhisperModel(args.model, device="cpu", compute_type="int8", cpu_threads=os.cpu_count() or 4)
