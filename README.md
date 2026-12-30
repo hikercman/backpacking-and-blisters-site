@@ -1,0 +1,45 @@
+# Backpacking & Blisters website
+
+Rebuilds itself every Monday evening from the podcast feed and the YouTube channel. No monthly fee.
+
+## Put it online (once)
+
+1. Make a free account at github.com and install GitHub Desktop (desktop.github.com). Sign in.
+2. Unzip this folder. In GitHub Desktop choose **File > Add local repository**, pick the folder, and accept the offer to **create a repository** there.
+3. Press **Publish repository** and **untick "Keep this code private"**. It must be public to be free.
+4. On github.com open the repository, then **Settings > Pages**, and set **Source** to **GitHub Actions**.
+5. Open the **Actions** tab, choose **Monday update**, and press **Run workflow**. The first run also makes a few transcripts, so give it up to two hours. When it goes green, the finished job shows the site's temporary address.
+6. In **Actions**, choose **Transcribe the back catalog** and press **Run workflow** once. After that it runs by itself, five nights a week, until every episode is done.
+
+## Move your domain over (only when you like what you see)
+
+Your current site goes dark at this point, so first copy anything you still want from it, including the three blog posts.
+
+1. In **Settings > Pages**, type `backpackingandblisters.com` under **Custom domain** and save.
+2. At GoDaddy, open the domain's **DNS** page. Replace the existing `A` record for `@` with four: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`. Point the `www` CNAME at `YOUR-GITHUB-NAME.github.io`.
+3. Once **Enforce HTTPS** can be ticked in Settings > Pages, tick it. Run **Monday update** once more so every address uses the new domain.
+4. Cancel the GoDaddy *website* plan. Keep the *domain*.
+
+## Tell Google about it (after the domain is moved)
+
+At search.google.com/search-console, add `backpackingandblisters.com`, then under **Sitemaps** submit `sitemap.xml`. It lists every episode page.
+
+## What happens each Monday
+
+At 6:17pm Denver time in winter (7:17pm in summer; GitHub can start late), it reads the feed, makes a page for each new episode, attaches the video with the matching title, transcribes the audio, updates search and publishes. If the feed is broken or half empty it stops, and last week's site stays up.
+
+## Changing things
+
+Edit files on github.com with the pencil button, then run **Monday update** or wait for Monday.
+
+| To change | Edit |
+|---|---|
+| Links, host bios, topics, short cut or full video | `site.config.json` (`preferredVideo` is `clip` or `full`) |
+| A wrong or missing video | `data/video-overrides.json`: add `"490": "VIDEO_ID"` under `clip` or `full` |
+| A misheard word in a transcript | the episode's file in `data/transcripts` |
+| Logo | replace `assets/logo.png` with a white logo on a transparent background |
+| Photos | replace a file in `assets/photos` with a new one of the same name: `carl.jpg`, `jesse.jpg`, `group.jpg`, or the two `welcome` sizes |
+| Welcome text and the "Start with these" episodes | `welcome` and `startHere` in `site.config.json` |
+| Colors and layout | `assets/site.css` |
+
+Each run's summary page lists episodes with no matching video. GitHub emails you if a run fails.

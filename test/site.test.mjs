@@ -1,0 +1,11 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { buildMatcher } from '../lib/match.mjs'; import { parseFeed, splitNotes, withoutHost } from '../lib/feed.mjs'; import { eps, videos, feed } from './make-fixture.mjs';
+const E = eps.map(([number,title,,duration]) => ({ number, title, duration })), pick = (n, vs = videos) => buildMatcher(E, vs)(E.find(e => e.number === n));
+const want = { 489:['D7EEavAIqJc',null],488:['bNZlNlQadVM','NNT9jvlbDtY'],487:[null,'Fmy03gfJ0G0'],486:['4f6Oe0xq0v4','7TWs6Jeppks'],485:[null,'uv-C6HN2K5g'],484:['KzilKOtKPvU','PP5F1qQZ8nY'],483:['c6h0sqMXucI','SUKVlamkUZ0'],482:['kYG3YVAL17Y','MjNRzqJ0tf0'],481:[null,'0seeLUgpW5A'],480:['I4lMq93GCh0','7E62QV8_C6Q'],478:['opTPliPnzi0','1ttCJ-fwesI'],477:['eAkesm8fTC0','PTuFBeUkFbs'],476:['nyc51S01xDw','7Gu7k3kkIls'],474:['dzK9Ettttog','Lo2-uXDISNU'],469:['6gIyMwyxFlI',null],467:['JpzLCbY1JXI','mvxYpAQxj68'],468:[null,null],280:[null,null] };
+for (const [n, [clip, full]] of Object.entries(want)) test(`episode ${n}: short cut and full video`, () => { const m = pick(n); assert.deepEqual([m.clip?.id ?? null, m.full?.id ?? null], [clip, full]); });
+test('show notes: boilerplate moves out, links are repaired', () => { const { episodes } = parseFeed(feed(eps)); splitNotes(episodes); const e = episodes[0];
+  assert.match(e.notes, /Tim Conway/); assert.doesNotMatch(e.notes, /SUMMIT|Headlamp|Simplecast/); assert.match(e.extra, /https:\/\/rei\.pxf\.io\/enXOoX/); assert.doesNotMatch(e.notes + e.extra, /Hosted by|To react/); assert.match(e.notes, /<ul><li>Bad Backpacking Gear/); assert.match(e.audio, /&feed=I$/); });
+test('the welcome page blurb leaves out the former co-host', () => { const w = b => withoutHost(b, 'Derek');
+  assert.equal(w('Derek and Carl discuss snacks.'), 'The hosts discuss snacks.'); assert.equal(w('Harmen joins Derek &amp; Carl to talk.'), 'Harmen joins the hosts to talk.');
+  assert.equal(w('Learn from Derek and Carl\u2019s mistakes.'), "Learn from the hosts' mistakes."); assert.equal(w('Both Derek and Carl weigh in.'), 'Both hosts weigh in.');
+  assert.equal(w('Great gear tips. Also, can Derek pass trivia? Stay tuned.'), 'Great gear tips. Stay tuned.'); assert.equal(w('Fishing expert Derek Roedel joined the show.'), 'Fishing expert Derek Roedel joined the show.'); });

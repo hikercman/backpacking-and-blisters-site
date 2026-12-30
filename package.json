@@ -1,0 +1,13 @@
+{
+  "name": "backpacking-and-blisters",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs && pagefind --site public",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.2",
+    "pagefind": "^1.6.0"
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "name": "Backpacking & Blisters",
+  "tagline": "Backpacking tips and tales...with a sense of humor.",
+  "url": "https://backpackingandblisters.com",
+  "feed": "https://feeds.simplecast.com/ImLIyzRE",
+  "youtubeChannelId": "UCMsdaB6U6RZSqxQ2BQMa3Fg",
+  "email": "backpackingblisters@gmail.com",
+  "affiliateNote": "Some gear links are affiliate links, which means the show may earn a commission if you buy through them.",
+  "preferredVideo": "clip",
+  "firstEpisodeWithVideo": "2022-11-01",
+  "links": {
+    "Patreon": "https://www.patreon.com/backpackingandblisters",
+    "Instagram": "https://www.instagram.com/backpackingandblisterspodcast/",
+    "Facebook": "https://www.facebook.com/backpackingandblisters"
+  },
+  "topics": [
+    {
+      "slug": "ultralight",
+      "name": "Ultralight",
+      "match": "ultralight|pack weight|base weight|lighten|\\blbs?\\b|stupid light"
+    },
+    {
+      "slug": "gear",
+      "name": "Gear",
+      "match": "\\bgear\\b|\\btents?\\b|\\bpacks?\\b|gadget|quilt|stove|zpacks|big agnes|durston|sleeping (bag|pad)"
+    },
+    {
+      "slug": "trip-planning",
+      "name": "Trip planning",
+      "match": "trip plan|permit|bucket list|national park|toughest trail|itinerar|\\bhikes you\\b"
+    },
+    {
+      "slug": "food",
+      "name": "Trail food",
+      "match": "\\bfood\\b|\\bmeals?\\b|snack|freeze dried|\\bchef\\b"
+    },
+    {
+      "slug": "survival-and-safety",
+      "name": "Survival and safety",
+      "match": "surviv|rescue|\\bsos\\b|\\bsar\\b|deadl|dangerous|grizzl|\\bbears?\\b|bushcraft|\\balone\\b"
+    },
+    {
+      "slug": "mistakes-and-myths",
+      "name": "Mistakes and myths",
+      "match": "mistake|\\bmyths?\\b|\\blies\\b|\\blying\\b|blunder|bad advice|hard way|scams?\\b|terrible"
+    },
+    {
+      "slug": "bigfoot-and-strange-tales",
+      "name": "Bigfoot and strange tales",
+      "match": "bigfoot|sasquatch|conspirac|x-files|oak island|strange|bizarre|creepy|zombie|treasure"
+    }
+  ],
+  "redirects": {
+    "/podcast": "/episodes/",
+    "/blog": "/episodes/",
+    "/youtube": "/watch/"
+  },
+  "welcome": "Carl and Jesse talk gear, trail food and bad decisions, often with people who know better. There's a new episode every Monday.",
+  "listen": {
+    "apple": "https://podcasts.apple.com/us/podcast/backpacking-blisters-a-hiking-backpacking-and/id1309369783",
+    "spotify": "https://open.spotify.com/show/461QEE2ZkOLt5pAkeli7OM",
+    "iheart": "https://www.iheart.com/podcast/269-backpacking-blister-30076583/",
+    "youtube": "https://www.youtube.com/channel/UCMsdaB6U6RZSqxQ2BQMa3Fg?sub_confirmation=1"
+  },
+  "appleId": "1309369783",
+  "startHere": [
+    "442",
+    "457",
+    "483",
+    "447"
+  ],
+  "photos": {
+    "welcome": {
+      "alt": "Jesse climbing a rocky slope with a full pack while Carl waits at the top of the hill"
+    },
+    "group": {
+      "file": "group.jpg",
+      "alt": "Carl, Jesse and two friends in rain jackets and full packs, stopped in the forest"
+    }
+  },
+  "keepOffWelcomePage": "Derek",
+  "aboutIntro": "Carl and Jesse host the Backpacking & Blisters podcast most of the time. One is Gen X, the other is a Millennial. What could possibly go wrong?",
+  "hosts": [
+    {
+      "name": "Carl",
+      "bio": "Carl is a middle school teacher from Colorado with extensive experience leading large backpacking trips for a variety of people and ages. He's the Gen X one.",
+      "photo": "carl.jpg",
+      "alt": "Carl looking back over a full backpack, one thumb hooked on the strap"
+    },
+    {
+      "name": "Jesse",
+      "bio": "Jesse is a pastor from Alberta, Canada, and more of a solo backpacker. He's the Millennial.",
+      "photo": "jesse.jpg",
+      "alt": "Jesse smiling in the rain with a loaded pack and a bag of chips strapped on top"
+    }
+  ]
+}
