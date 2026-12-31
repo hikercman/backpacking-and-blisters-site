@@ -148,7 +148,7 @@ const card = e => `<li class="card"><a href="${link(`/episodes/${e.slug}/`)}">${
 const list = es => `<ul class="cards">${es.map(card).join('')}</ul>`;
 const player = e => `<div class="player" data-dur="${e.duration}" data-ep="${e.slug}"><audio controls preload="none" src="${esc(e.audio)}" aria-label="Listen to ${esc(showTitle(e))}"></audio></div>`;
 const video = (v, title, slug) => `<a class="yt" data-ep="${slug}" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener" aria-label="Watch on YouTube: ${esc(title)}"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"><span class="play">Watch on YouTube</span></a>`;
-const listenOn = (apple = cfg.listen.apple, yt = true) => `<p class="listen">${[['Apple Podcasts', apple], ['Spotify', cfg.listen.spotify], ['iHeart', cfg.listen.iheart], ...(yt ? [['YouTube', cfg.listen.youtube]] : [])].map(([n, h]) => `<a class="btn" href="${esc(h)}">${icon(n)}${n}</a>`).join('')}</p>`;
+const listenOn = (apple = cfg.listen.apple, yt = true) => `<p class="listen">${[['Apple Podcasts', apple], ...(yt ? [['YouTube', cfg.listen.youtube]] : []), ['Spotify', cfg.listen.spotify], ['iHeart', cfg.listen.iheart]].map(([n, h]) => `<a class="btn" href="${esc(h)}">${icon(n)}${n}</a>`).join('')}</p>`;
 const follow = heading => `<section class="follow"><div class="wrap"><h2>${heading}</h2><p>Follow the show for free and Monday's episode turns up by itself. Want more? <a href="${cfg.links.Patreon}">Bonus episodes are on Patreon</a>.</p>${listenOn()}</div></section>`;
 const photo = (which, cls) => { const p = cfg.photos[which]; return p && fs.existsSync('assets/photos/' + p.file) ? `<img class="${cls}" src="${link('/assets/photos/' + p.file)}" alt="${esc(p.alt)}">` : ''; };
 
@@ -203,12 +203,18 @@ const top = eps[0], topicCount = t => eps.filter(e => e.topics.includes(t.slug))
 const topicLinks = `<ul class="signs">${cfg.topics.filter(topicCount).map(t => `<li><a href="${link(`/topics/${t.slug}/`)}">${t.name}<span>${topicCount(t)}</span></a></li>`).join('')}</ul>`;
 const searchForm = `<form class="find" action="${link('/search/')}" role="search"><label for="q">Search every episode and transcript</label><div><input id="q" name="q" type="search" placeholder="bear canister, Wind River, quilt"><button class="btn">Search</button></div></form>`;
 const starters = cfg.startHere.map(n => eps.find(e => e.number === n)).filter(Boolean);
+const press = cfg.press ? `<p class="meta" style="font-size:1rem;margin:1.2rem 0 0">Named one of the <a href="${esc(cfg.press.link)}" target="_blank" rel="noopener">${esc(cfg.press.text)}</a> by ${esc(cfg.press.by)}</p>` : '';
 const mail = (subject, label) => `<a href="mailto:${cfg.email}?subject=${encodeURIComponent(subject)}">${label}</a>`;
 page('/', {
-  title: `${cfg.name}: a backpacking podcast with a sense of humor`, description: `${cfg.tagline} ${eps.length} episodes on gear, trip planning, trail food and what goes wrong out there, with audio, video and transcripts.`,
+  title: `${cfg.name}: A Backpacking & Hiking Podcast with a Sense of Humor`, description: `A funny backpacking and hiking podcast and YouTube channel. ${eps.length} episodes on gear, trip planning, trail food and what goes wrong out there.`,
   head: json({ '@context': 'https://schema.org', '@type': 'PodcastSeries', name: cfg.name, url: abs('/'), description: cfg.tagline, image: cover, webFeed: cfg.feed, sameAs: [...Object.values(cfg.listen), ...Object.values(cfg.links)] }),
-  body: `<section class="hero">${fs.existsSync('assets/photos/welcome-2200.webp') ? `<picture><img src="${link('/assets/photos/welcome-2200.webp')}" srcset="${link('/assets/photos/welcome-1100.webp')} 1100w, ${link('/assets/photos/welcome-2200.webp')} 2200w" sizes="100vw" width="2200" height="1238" alt="${esc(cfg.photos.welcome.alt)}" fetchpriority="high"></picture>` : ''}<div class="wrap">
-<div><h1>${esc(cfg.tagline)}</h1><p>${esc(cfg.welcome)}</p>${listenOn()}</div>
+  body: `<style>
+.hero .wrap{align-content:end}.hero .hero-listen{grid-column:2;grid-row:2}.hero .sub{grid-column:1;grid-row:2;align-self:start;justify-self:start;background:var(--blue);border-color:var(--blue);color:#fff;font-size:1.15rem;padding:.6rem 1.25rem}.hero .sub:hover{background:#fff;border-color:#fff;color:#00264d}
+@media (max-width:62rem){.hero .hero-listen{grid-column:1;grid-row:auto}.hero .sub{grid-row:auto;order:3;margin-top:1.2rem}}
+</style><section class="hero">${fs.existsSync('assets/photos/welcome-2200.webp') ? `<picture><img src="${link('/assets/photos/welcome-2200.webp')}" srcset="${link('/assets/photos/welcome-1100.webp')} 1100w, ${link('/assets/photos/welcome-2200.webp')} 2200w" sizes="100vw" width="2200" height="1238" alt="${esc(cfg.photos.welcome.alt)}" fetchpriority="high"></picture>` : ''}<div class="wrap">
+<div><h1>${esc(cfg.tagline)}</h1><p>${esc(cfg.welcome)}</p></div>
+<a class="btn sub" href="${esc(cfg.listen.youtube)}" target="_blank" rel="noopener">${icon('YouTube')}Subscribe on YouTube</a>
+<div class="hero-listen">${listenOn()}${press}</div>
 </div></section>
 <section class="latest"><div class="wrap">${top.video ? video(top.video, showTitle(top), top.slug) : `<img class="plain" src="${esc(art(top.image, 640))}" width="640" height="640" alt="">`}
 <div><p class="kicker">New this week</p><h2><a href="${link(`/episodes/${top.slug}/`)}">${esc(showTitle(top))}</a></h2>
@@ -222,12 +228,12 @@ ${searchForm}
 ${follow('Never miss a Monday')}`,
 });
 const filmed = eps.filter(e => e.video).slice(0, 48);
-page('/watch/', { title: `Watch | ${cfg.name}`, description: `Watch ${cfg.name} on YouTube: gear tests, trail experts and trip stories.`,
-  body: `${banner('Watch the show', `<a class="btn" href="${cfg.listen.youtube}">${icon('YouTube')}Subscribe on YouTube</a>`)}<div class="wrap">
+page('/watch/', { title: `Backpacking YouTube Channel | ${cfg.name}`, description: `Watch the ${cfg.name} YouTube channel: backpacking and hiking videos on gear, trail skills, expert guests and trip stories.`,
+  body: `${banner('Watch the show', `Our backpacking and hiking YouTube channel has a new video every Monday.</p><p><a class="btn" href="${cfg.listen.youtube}">${icon('YouTube')}Subscribe on YouTube</a>`)}<div class="wrap">
 <ul class="videos">${filmed.map(e => `<li><a class="yt" data-ep="${e.slug}" href="https://www.youtube.com/watch?v=${e.video.id}" target="_blank" rel="noopener" aria-label="Watch on YouTube: ${esc(showTitle(e))}"><img src="https://i.ytimg.com/vi/${e.video.id}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"><span class="play">Watch on YouTube</span></a><a class="vt" href="${link(`/episodes/${e.slug}/`)}">${esc(showTitle(e))}</a></li>`).join('')}</ul></div>${follow('Rather listen?')}` });
 const PER = 40, pages = Math.ceil(eps.length / PER), pageUrl = n => n === 1 ? '/episodes/' : `/episodes/page/${n}/`;
 for (let n = 1; n <= pages; n++) page(pageUrl(n), {
-  title: `All episodes${n > 1 ? `, page ${n}` : ''} | ${cfg.name}`, description: `Every episode of ${cfg.name}, newest first, with audio, video and transcripts.`,
+  title: `All Podcast Episodes${n > 1 ? `, Page ${n}` : ''} | ${cfg.name}`, description: `Every episode of ${cfg.name}, newest first, with audio, video and transcripts.`,
   body: `${banner('All episodes', `${eps.length} and counting. Every one has the audio, show notes and, where there is one, the video.`)}<div class="wrap">${n === 1 ? searchForm : ''}${list(eps.slice((n - 1) * PER, n * PER))}
 <nav class="pages" aria-label="Pages">${Array.from({ length: pages }, (_, k) => `<a href="${link(pageUrl(k + 1))}"${k + 1 === n ? ' aria-current="page"' : ''}>${k + 1}</a>`).join('')}</nav></div>`,
 });
@@ -246,9 +252,9 @@ if (gear.length) page('/gear-we-use/', { title: `Gear We Use | ${cfg.name}`, des
 page('/search/', { title: `Search | ${cfg.name}`, description: 'Search every episode and transcript.', index: false,
   head: `<link rel="stylesheet" href="${link('/pagefind/pagefind-ui.css')}">`,
   body: `${banner('Search')}<div class="wrap"><div id="search" data-bundle="${link('/pagefind/')}"><p class="muted">Loading search. It needs JavaScript turned on.</p></div></div><script src="${link('/pagefind/pagefind-ui.js')}" defer></script>` });
-page('/about/', { title: `About | ${cfg.name}`, description: cfg.aboutIntro, body: `${banner('Welcome to the B&amp;B family', esc(cfg.aboutIntro))}<div class="wrap about">
+page('/about/', { title: `About the Podcast | ${cfg.name}`, description: cfg.aboutIntro, body: `${banner('Welcome to the B&amp;B family', esc(cfg.aboutIntro))}<div class="wrap about">
 <div class="people">${cfg.hosts.map(h => `<section>${fs.existsSync('assets/photos/' + h.photo) ? `<img src="${link('/assets/photos/' + h.photo)}" alt="${esc(h.alt)}">` : ''}<h2>${h.name}</h2><p>${esc(h.bio)}</p></section>`).join('')}</div>
-<section class="talk"><div><h2 id="contact">Contact</h2><p>Email us at <a href="mailto:${cfg.email}">${cfg.email}</a>.</p>
+${press ? `<section>${press.replace('margin:1.2rem 0 0','margin:0')}</section>` : ''}<section class="talk"><div><h2 id="contact">Contact</h2><p>Email us at <a href="mailto:${cfg.email}">${cfg.email}</a>.</p>
 <ul><li>${mail('A question for the show', 'Ask a question')} and we may answer it on an episode.</li><li>${mail('Guest idea', 'Suggest a guest')}, including yourself.</li><li>${mail('Sponsoring the show', 'Sponsor the show')} if you make something backpackers need.</li></ul></div>${photo('group', 'talk-photo')}</section></div>${follow('Come along')}` });
 page('/404.html', { title: `Page not found | ${cfg.name}`, description: 'Page not found.', index: false, body: `${banner("You're off trail")}<div class="wrap"><p>That page isn't here. Search for it, or go back to <a href="${link('/episodes/')}">all episodes</a>.</p>${searchForm}</div>` });
 for (const [from, to] of Object.entries({ '/contact': '/about/', ...cfg.redirects })) {

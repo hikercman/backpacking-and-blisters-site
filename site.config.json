@@ -59,7 +59,12 @@
     "/blog/f/canyonlands-backpacking-guide---the-best-route": "/topics/trip-planning/",
     "/blog/f/the-best-backpacking-gear-2022": "/gear-we-use/"
   },
-  "welcome": "Carl and Jesse talk gear, trail food and bad decisions, often with people who know better. There's a new episode every Monday.",
+  "welcome": "A backpacking and hiking podcast where Carl and Jesse talk gear, trail food and bad decisions, often with people who know better. There's a new episode every Monday.",
+  "press": {
+    "text": "5 best hiking podcasts",
+    "by": "San Diego Magazine (2024)",
+    "link": "https://sandiegomagazine.com/things-to-do/hiking/best-hiking-outdoors-podcasts/"
+  },
   "listen": {
     "apple": "https://podcasts.apple.com/us/podcast/backpacking-blisters-a-hiking-backpacking-and/id1309369783",
     "spotify": "https://open.spotify.com/show/461QEE2ZkOLt5pAkeli7OM",
@@ -95,7 +100,7 @@
       "name": "Jesse",
       "bio": "Jesse is a pastor from Alberta, Canada, and more of a solo backpacker. He's the Millennial.",
       "photo": "jesse.jpg",
-      "alt": "Jesse smiling in the rain with a loaded pack and a bag of chips strapped on top"
+      "alt": "Jesse smiling in a knit cap and black jacket beside a turquoise lake below a glacier"
     }
   ],
   "transcriptFixes": [
